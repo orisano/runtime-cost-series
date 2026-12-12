@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 316" role="img" aria-labelledby="t d">
+<title id="t">ReactPHP の待ち方</title>
+<desc id="d">同期処理は A の完了後に B を開始する。タイマーでは A と B の待ちを重ね、集計は一つずつ実行する。</desc>
+<style>
+svg {--ink:#202d3b;--a:#086b64;--b:#9c4f12;--p:#d9f1eb;--q:#fce8d0;--line:#72828f;--bg:#f5f7f6}
+@media(prefers-color-scheme:dark){svg{--ink:#edf2f8;--a:#54ddc6;--b:#ffc084;--p:#103e3b;--q:#4c3220;--line:#98a8b8;--bg:#171e27}}
+text{font:15px -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;fill:var(--ink);font-variant-numeric:tabular-nums}
+.head{font-weight:700} .a{fill:var(--a)} .b{fill:var(--b)} .p{fill:var(--p)} .q{fill:var(--q)}
+path{fill:none;stroke:var(--line);stroke-width:1.4;marker-end:url(#arrow)}
+</style>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><polygon points="0,0 8,4 0,8" fill="var(--line)"/></marker></defs>
+<rect width="400" height="316" rx="9" fill="var(--bg)"/>
+<text x="15" y="26" class="head" text-anchor="start">1 プロセスで A と B を処理する順序</text>
+<text x="16" y="55" class="b head" text-anchor="start">同期　A が終わってから B を開始</text>
+<text x="17" y="88" class="head" text-anchor="start">A</text>
+<rect x="48" y="67" width="106" height="32" rx="5" class="q"/><text x="101" y="88" text-anchor="middle">5 ms 待つ</text>
+<rect x="156" y="67" width="56" height="32" rx="5" class="p"/><text x="184" y="88" text-anchor="middle">集計</text>
+<text x="17" y="127" class="head" text-anchor="start">B</text>
+<rect x="214" y="106" width="106" height="32" rx="5" class="q"/><text x="267" y="127" text-anchor="middle">5 ms 待つ</text>
+<rect x="322" y="106" width="56" height="32" rx="5" class="p"/><text x="350" y="127" text-anchor="middle">集計</text>
+<text x="17" y="219" class="head" text-anchor="start">A</text>
+<rect x="48" y="198" width="106" height="32" rx="5" class="q"/><text x="101" y="219" text-anchor="middle">5 ms 待つ</text>
+<rect x="156" y="198" width="56" height="32" rx="5" class="p"/><text x="184" y="219" text-anchor="middle">集計</text>
+<text x="17" y="258" class="head" text-anchor="start">B</text>
+<rect x="60" y="237" width="106" height="32" rx="5" class="q"/><text x="113" y="258" text-anchor="middle">5 ms 待つ</text>
+<rect x="214" y="237" width="56" height="32" rx="5" class="p"/><text x="242" y="258" text-anchor="middle">集計</text>
+<line x1="15" x2="385" y1="155" y2="155" stroke="var(--line)" opacity=".4"/>
+<text x="16" y="184" class="a head" text-anchor="start">タイマー　待ちは重なり、集計は順番に進む</text>
+<path d="M169 253H211" stroke-dasharray="4 3"/>
+<path d="M48 296H378"/>
+<text x="18" y="301" class="" text-anchor="start">時間</text>
+
+</svg>

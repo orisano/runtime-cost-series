@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 303" role="img" aria-labelledby="t d">
+<title id="t">起動後のスループット</title>
+<desc id="d">6 回の負荷試験で Spring Boot の仮想スレッド版は 3 回目、通常版と Quarkus は 4 回目に最後の処理件数の 9 割に達した。</desc>
+<style>
+svg {--ink:#202d3b;--a:#086b64;--b:#9c4f12;--p:#d9f1eb;--q:#fce8d0;--line:#72828f;--bg:#f5f7f6}
+@media(prefers-color-scheme:dark){svg{--ink:#edf2f8;--a:#54ddc6;--b:#ffc084;--p:#103e3b;--q:#4c3220;--line:#98a8b8;--bg:#171e27}}
+text{font:15px -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;fill:var(--ink);font-variant-numeric:tabular-nums}
+.head{font-weight:700} .a{fill:var(--a)} .b{fill:var(--b)} .p{fill:var(--p)} .q{fill:var(--q)}
+path{fill:none;stroke:var(--line);stroke-width:1.4;marker-end:url(#arrow)}
+</style>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><polygon points="0,0 8,4 0,8" fill="var(--line)"/></marker></defs>
+<rect width="400" height="303" rx="9" fill="var(--bg)"/>
+<text x="15" y="26" class="head" text-anchor="start">負荷をかけ始めてからの処理件数（件/秒）</text>
+<text x="39" y="58" class="a head" text-anchor="start">Quarkus</text>
+<text x="162" y="58" class="b head" text-anchor="start">Spring 仮想</text>
+<text x="298" y="58" class="head" text-anchor="start">Spring 通常</text>
+<text x="47" y="264" class="" text-anchor="end">0</text>
+<line x1="55" x2="382" y1="259" y2="259" stroke="var(--line)" opacity=".35"/>
+<text x="47" y="222" class="" text-anchor="end">3万</text>
+<line x1="55" x2="382" y1="217" y2="217" stroke="var(--line)" opacity=".35"/>
+<text x="47" y="180" class="" text-anchor="end">6万</text>
+<line x1="55" x2="382" y1="175" y2="175" stroke="var(--line)" opacity=".35"/>
+<text x="47" y="138" class="" text-anchor="end">9万</text>
+<line x1="55" x2="382" y1="133" y2="133" stroke="var(--line)" opacity=".35"/>
+<text x="47" y="96" class="" text-anchor="end">12万</text>
+<line x1="55" x2="382" y1="91" y2="91" stroke="var(--line)" opacity=".35"/>
+<text x="64" y="286" class="" text-anchor="middle">1回目</text>
+<text x="124" y="286" class="" text-anchor="middle">2回目</text>
+<text x="184" y="286" class="" text-anchor="middle">3回目</text>
+<text x="244" y="286" class="" text-anchor="middle">4回目</text>
+<text x="304" y="286" class="" text-anchor="middle">5回目</text>
+<text x="364" y="286" class="" text-anchor="middle">6回目</text>
+<polyline points="64,218.25 124,163.29 184,133.42 244,110.74 304,110.85 364,110.63" fill="none" stroke="var(--a)" stroke-width="2"/>
+<circle cx="64" cy="218.25" r="4" fill="var(--a)"/>
+<circle cx="124" cy="163.29" r="4" fill="var(--a)"/>
+<circle cx="184" cy="133.42" r="4" fill="var(--a)"/>
+<circle cx="244" cy="110.74" r="4" fill="var(--a)"/>
+<circle cx="304" cy="110.85" r="4" fill="var(--a)"/>
+<circle cx="364" cy="110.63" r="4" fill="var(--a)"/>
+<circle cx="24" cy="53" r="4" fill="var(--a)"/>
+<polyline points="64,230.76 124,176.08 184,128.06 244,127.92 304,126.74 364,125.53" fill="none" stroke="var(--b)" stroke-width="2"/>
+<rect x="60" y="226.76" width="8" height="8" fill="var(--b)"/>
+<rect x="120" y="172.08" width="8" height="8" fill="var(--b)"/>
+<rect x="180" y="124.06" width="8" height="8" fill="var(--b)"/>
+<rect x="240" y="123.92" width="8" height="8" fill="var(--b)"/>
+<rect x="300" y="122.74" width="8" height="8" fill="var(--b)"/>
+<rect x="360" y="121.53" width="8" height="8" fill="var(--b)"/>
+<rect x="143" y="49" width="8" height="8" fill="var(--b)"/>
+<polyline points="64,240.47 124,209.57 184,173.19 244,145.25 304,144.79 364,144.45" fill="none" stroke="var(--ink)" stroke-width="2"/>
+<polygon points="64,235.47 59,244.47 69,244.47" fill="var(--ink)"/>
+<polygon points="124,204.57 119,213.57 129,213.57" fill="var(--ink)"/>
+<polygon points="184,168.19 179,177.19 189,177.19" fill="var(--ink)"/>
+<polygon points="244,140.25 239,149.25 249,149.25" fill="var(--ink)"/>
+<polygon points="304,139.79 299,148.79 309,148.79" fill="var(--ink)"/>
+<polygon points="364,139.45 359,148.45 369,148.45" fill="var(--ink)"/>
+<polygon points="283,48 278,57 288,57" fill="var(--ink)"/>
+
+</svg>

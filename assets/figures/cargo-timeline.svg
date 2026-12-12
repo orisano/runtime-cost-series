@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 282" role="img" aria-labelledby="t d">
+<title id="t">依存先とアプリ本体のビルド時間</title>
+<desc id="d">rustls、axum、reqwest のビルドは重なる。reqwest が完了した 14.48 秒でアプリ本体のビルドが始まる。</desc>
+<style>
+svg {--ink:#202d3b;--a:#086b64;--b:#9c4f12;--p:#d9f1eb;--q:#fce8d0;--line:#72828f;--bg:#f5f7f6}
+@media(prefers-color-scheme:dark){svg{--ink:#edf2f8;--a:#54ddc6;--b:#ffc084;--p:#103e3b;--q:#4c3220;--line:#98a8b8;--bg:#171e27}}
+text{font:15px -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;fill:var(--ink);font-variant-numeric:tabular-nums}
+.head{font-weight:700} .a{fill:var(--a)} .b{fill:var(--b)} .p{fill:var(--p)} .q{fill:var(--q)}
+path{fill:none;stroke:var(--line);stroke-width:1.4;marker-end:url(#arrow)}
+</style>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><polygon points="0,0 8,4 0,8" fill="var(--line)"/></marker></defs>
+<rect width="400" height="282" rx="9" fill="var(--bg)"/>
+<text x="16" y="26" class="head">初回 release ビルドの最後の約 8 秒</text>
+<text x="16" y="51">開始からの経過時間（秒）</text>
+<line x1="110" x2="110" y1="80" y2="238" stroke="var(--line)" opacity=".4"/><text x="110" y="74" text-anchor="middle">8</text>
+<line x1="174" x2="174" y1="80" y2="238" stroke="var(--line)" opacity=".4"/><text x="174" y="74" text-anchor="middle">10</text>
+<line x1="238" x2="238" y1="80" y2="238" stroke="var(--line)" opacity=".4"/><text x="238" y="74" text-anchor="middle">12</text>
+<line x1="302" x2="302" y1="80" y2="238" stroke="var(--line)" opacity=".4"/><text x="302" y="74" text-anchor="middle">14</text>
+<line x1="366" x2="366" y1="80" y2="238" stroke="var(--line)" opacity=".4"/><text x="366" y="74" text-anchor="middle">16</text>
+<text x="16" y="104">rustls</text><rect x="102.96" y="91" width="184.32" height="17" rx="3" class="a"/>
+<text x="16" y="144">axum</text><rect x="199.92" y="131" width="78.72" height="17" rx="3" class="a"/>
+<text x="16" y="184">reqwest</text><rect x="198.32" y="171" width="119.04" height="17" rx="3" class="a"/>
+<text x="16" y="224">アプリ本体</text><rect x="317.36" y="211" width="30.40" height="17" rx="3" class="b"/>
+<line x1="317.36" x2="317.36" y1="151" y2="246" stroke="var(--b)" stroke-dasharray="4 3"/>
+<text x="317" y="265" text-anchor="end" class="b head">14.48 秒でアプリ本体のビルド開始</text>
+</svg>

@@ -234,3 +234,70 @@ td:first-child { white-space: nowrap; }
   .post-title { font-size: 1.3rem; }
   .post ol > li { padding-left: 3rem; }
 }
+
+/* Figures */
+.post img[src*="assets/figures/"] {
+  display: block;
+  width: 100%;
+  max-width: 32rem;
+  margin: 1.7rem auto;
+  color-scheme: light dark;
+}
+.chart {
+  --secondary: #af5b17;
+  margin: 1.8rem 0;
+  padding: clamp(.9rem, 4vw, 1.4rem);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg-soft);
+  font-size: .88rem;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  .chart { --secondary: #ffb373; }
+}
+.chart figcaption { font-size: 1rem; font-weight: 700; margin-bottom: .85rem; }
+.chart .options, .chart label, .chart .row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .3rem .7rem;
+}
+.chart .options { margin-bottom: 1rem; }
+.chart .options label { gap: .4rem; padding: .4rem .7rem; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); cursor: pointer; }
+.chart .options label:has(:checked) { color: var(--accent); border-color: currentColor; background: var(--accent-soft); }
+.chart input { margin: 0; accent-color: var(--accent); cursor: pointer; }
+.chart input[type=range] { width: 100%; height: 1.55rem; margin-bottom: .55rem; }
+.chart .row { justify-content: space-between; margin: .65rem 0 .25rem; }
+.chart .track { height: .72rem; background: var(--line); display: flex; border-radius: 3px; overflow: hidden; }
+.chart .track span { background: var(--accent); }
+.chart .track .other { background: var(--secondary); }
+.chart output { display: block; color: var(--accent); font-weight: 700; margin-top: 1rem; }
+.chart small { display: block; margin-top: .65rem; color: var(--ink-weak); font-size: .93em; }
+.chart svg { display: block; width: 100%; max-width: 29rem; margin: .6rem auto; }
+@media print { .chart { print-color-adjust: exact; } }
+.chart .subhead { display: block; margin-top: 1.15rem; }
+.chart .lanes {
+  display: grid;
+  grid-template-columns: 2.8fr repeat(4, 1fr);
+  gap: .35rem;
+  align-items: center;
+  margin: .35rem 0;
+}
+.chart .lanes b {
+  padding: .4rem 0;
+  text-align: center;
+  border-radius: 4px;
+  background: var(--bg);
+  font-family: var(--mono);
+}
+.chart .lanes .selected { background: var(--accent); color: var(--bg); }
+.chart .lanes .muted { color: var(--ink-weak); }
+@media (max-width: 560px) {
+  .chart .options:has(label:nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

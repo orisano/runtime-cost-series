@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 323" role="img" aria-labelledby="t d">
+<title id="t">V8 の文字列を split の前後で比べる</title>
+<desc id="d">分割前の連結オブジェクトは断片を参照し、分割後の多くの行は同じ親文字列を参照する。</desc>
+<style>
+svg {--ink:#202d3b;--a:#086b64;--b:#9c4f12;--p:#d9f1eb;--q:#fce8d0;--line:#72828f;--bg:#f5f7f6}
+@media(prefers-color-scheme:dark){svg{--ink:#edf2f8;--a:#54ddc6;--b:#ffc084;--p:#103e3b;--q:#4c3220;--line:#98a8b8;--bg:#171e27}}
+text{font:15px -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;fill:var(--ink);font-variant-numeric:tabular-nums}
+.head{font-weight:700} .a{fill:var(--a)} .b{fill:var(--b)} .p{fill:var(--p)} .q{fill:var(--q)}
+path{fill:none;stroke:var(--line);stroke-width:1.4;marker-end:url(#arrow)}
+</style>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><polygon points="0,0 8,4 0,8" fill="var(--line)"/></marker></defs>
+<rect width="400" height="323" rx="9" fill="var(--bg)"/>
+<text x="16" y="26" class="head b">分割前　連結用オブジェクトが 498,627 個</text>
+<g transform="translate(0 12)">
+<path d="M45 91H77"/><path d="M144 91L194 60"/><path d="M144 91L194 120"/>
+<path d="M262 60L309 43"/><path d="M262 60L309 83"/>
+<text x="22" y="96">sb</text>
+<rect x="79" y="75" width="65" height="32" rx="5" class="q"/><text x="111.5" y="96" text-anchor="middle">連結</text>
+<rect x="197" y="44" width="65" height="32" rx="5" class="q"/><text x="229.5" y="65" text-anchor="middle">連結</text>
+<rect x="197" y="104" width="65" height="32" rx="5" class="p"/><text x="229.5" y="125" text-anchor="middle">断片 C</text>
+<rect x="312" y="27" width="72" height="32" rx="5" class="p"/><text x="348" y="48" text-anchor="middle">断片 A</text>
+<rect x="312" y="67" width="72" height="32" rx="5" class="p"/><text x="348" y="88" text-anchor="middle">断片 B</text>
+<line x1="16" y1="151" x2="384" y2="151" stroke="var(--line)" opacity=".45"/>
+<text x="16" y="177" class="head a">分割後　99,967 行が同じ親文字列を参照</text>
+<text x="16" y="233">行の配列</text>
+<path d="M80 228L113 207"/><path d="M80 228L113 255"/>
+<path d="M217 207L256 222"/><path d="M217 255L256 235"/>
+<rect x="115" y="191" width="102" height="32" rx="5" class="p"/><text x="166" y="212" text-anchor="middle">行の範囲 A</text>
+<rect x="115" y="239" width="102" height="32" rx="5" class="p"/><text x="166" y="260" text-anchor="middle">行の範囲 B</text>
+<rect x="259" y="212" width="125" height="32" rx="5" class="p"/><text x="321.5" y="233" text-anchor="middle">親文字列</text>
+<text x="321" y="269" text-anchor="middle">2,183,140 文字</text>
+<text x="165" y="292" text-anchor="middle">⋮</text>
+</g>
+</svg>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 327" role="img" aria-labelledby="t d">
+<title id="t">加算の依存関係</title>
+<desc id="d">a から h を順に足す場合と、a と e、b と f、c と g、d と h を別々に足してから合計する場合の比較。</desc>
+<style>
+svg {--ink:#202d3b;--a:#086b64;--b:#9c4f12;--p:#d9f1eb;--q:#fce8d0;--line:#72828f;--bg:#f5f7f6}
+@media(prefers-color-scheme:dark){svg{--ink:#edf2f8;--a:#54ddc6;--b:#ffc084;--p:#103e3b;--q:#4c3220;--line:#98a8b8;--bg:#171e27}}
+text{font:15px -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;fill:var(--ink);font-variant-numeric:tabular-nums}
+.head{font-weight:700} .a{fill:var(--a)} .b{fill:var(--b)} .p{fill:var(--p)} .q{fill:var(--q)}
+path{fill:none;stroke:var(--line);stroke-width:1.4;marker-end:url(#arrow)}
+</style>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><polygon points="0,0 8,4 0,8" fill="var(--line)"/></marker></defs>
+<rect width="400" height="327" rx="9" fill="var(--bg)"/>
+<text x="15" y="26" class="head" text-anchor="start">8 個の値を足す順番と、結果を待つ範囲</text>
+<text x="16" y="56" class="b" text-anchor="start">合計が一つなら、すべての加算がつながる</text>
+<rect x="16" y="68" width="34" height="32" rx="5" class="q"/><text x="33" y="89" text-anchor="middle">+a</text>
+<path d="M50 84h12"/>
+<rect x="63" y="68" width="34" height="32" rx="5" class="q"/><text x="80" y="89" text-anchor="middle">+b</text>
+<path d="M97 84h12"/>
+<rect x="110" y="68" width="34" height="32" rx="5" class="q"/><text x="127" y="89" text-anchor="middle">+c</text>
+<path d="M144 84h12"/>
+<rect x="157" y="68" width="34" height="32" rx="5" class="q"/><text x="174" y="89" text-anchor="middle">+d</text>
+<path d="M191 84h12"/>
+<rect x="204" y="68" width="34" height="32" rx="5" class="q"/><text x="221" y="89" text-anchor="middle">+e</text>
+<path d="M238 84h12"/>
+<rect x="251" y="68" width="34" height="32" rx="5" class="q"/><text x="268" y="89" text-anchor="middle">+f</text>
+<path d="M285 84h12"/>
+<rect x="298" y="68" width="34" height="32" rx="5" class="q"/><text x="315" y="89" text-anchor="middle">+g</text>
+<path d="M332 84h12"/>
+<rect x="345" y="68" width="34" height="32" rx="5" class="q"/><text x="362" y="89" text-anchor="middle">+h</text>
+<line x1="15" x2="385" y1="118" y2="118" stroke="var(--line)" opacity=".4"/>
+<text x="16" y="145" class="a" text-anchor="start">合計を四つに分けると、別々に計算できる</text>
+<text x="40" y="179" class="" text-anchor="middle">合計 1</text>
+<rect x="77" y="158" width="55" height="32" rx="5" class="p"/><text x="104.5" y="179" text-anchor="middle">+a</text>
+<path d="M132 174H162"/>
+<rect x="165" y="158" width="55" height="32" rx="5" class="p"/><text x="192.5" y="179" text-anchor="middle">+e</text>
+<path d="M220 174H238L278 210"/>
+<text x="40" y="219" class="" text-anchor="middle">合計 2</text>
+<rect x="77" y="198" width="55" height="32" rx="5" class="p"/><text x="104.5" y="219" text-anchor="middle">+b</text>
+<path d="M132 214H162"/>
+<rect x="165" y="198" width="55" height="32" rx="5" class="p"/><text x="192.5" y="219" text-anchor="middle">+f</text>
+<path d="M220 214H238L278 226"/>
+<text x="40" y="259" class="" text-anchor="middle">合計 3</text>
+<rect x="77" y="238" width="55" height="32" rx="5" class="p"/><text x="104.5" y="259" text-anchor="middle">+c</text>
+<path d="M132 254H162"/>
+<rect x="165" y="238" width="55" height="32" rx="5" class="p"/><text x="192.5" y="259" text-anchor="middle">+g</text>
+<path d="M220 254H238L278 242"/>
+<text x="40" y="299" class="" text-anchor="middle">合計 4</text>
+<rect x="77" y="278" width="55" height="32" rx="5" class="p"/><text x="104.5" y="299" text-anchor="middle">+d</text>
+<path d="M132 294H162"/>
+<rect x="165" y="278" width="55" height="32" rx="5" class="p"/><text x="192.5" y="299" text-anchor="middle">+h</text>
+<path d="M220 294H238L278 258"/>
+<rect x="280" y="191" width="105" height="86" rx="3" class="p"/>
+<text x="332" y="229" class="" text-anchor="middle">最後に</text>
+<text x="332" y="251" class="" text-anchor="middle">合計を足す</text>
+
+</svg>

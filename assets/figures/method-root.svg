@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 263" role="img" aria-labelledby="t d">
+<title id="t">Method の二つの保持経路</title>
+<desc id="d">Tomcat が持つコピーの root から、JDK のキャッシュも参照する元の Method に強い参照が届く。</desc>
+<style>
+svg {--ink:#202d3b;--a:#086b64;--b:#9c4f12;--p:#d9f1eb;--q:#fce8d0;--line:#72828f;--bg:#f5f7f6}
+@media(prefers-color-scheme:dark){svg{--ink:#edf2f8;--a:#54ddc6;--b:#ffc084;--p:#103e3b;--q:#4c3220;--line:#98a8b8;--bg:#171e27}}
+text{font:15px -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;fill:var(--ink);font-variant-numeric:tabular-nums}
+.head{font-weight:700} .a{fill:var(--a)} .b{fill:var(--b)} .p{fill:var(--p)} .q{fill:var(--q)}
+path{fill:none;stroke:var(--line);stroke-width:1.4;marker-end:url(#arrow)}
+</style>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><polygon points="0,0 8,4 0,8" fill="var(--line)"/></marker></defs>
+<rect width="400" height="263" rx="9" fill="var(--bg)"/>
+<text x="15" y="26" class="head" text-anchor="start">同じ Method に届く二つの経路</text>
+<rect x="14" y="46" width="172" height="32" rx="5" class="q"/><text x="100" y="67" text-anchor="middle">JDK の Class</text>
+<rect x="214" y="46" width="172" height="32" rx="5" class="p"/><text x="300" y="67" text-anchor="middle">Tomcat のキャッシュ</text>
+<path d="M175 78V121" stroke-dasharray="4 3"/>
+<path d="M375 78V121"/>
+<text x="94" y="105" class="b" text-anchor="middle">SoftReference</text>
+<text x="300" y="105" class="a" text-anchor="middle">強い参照</text>
+<rect x="14" y="124" width="172" height="32" rx="5" class="q"/><text x="100" y="145" text-anchor="middle">メソッド一覧</text>
+<rect x="214" y="124" width="172" height="32" rx="5" class="p"/><text x="300" y="145" text-anchor="middle">Method のコピー</text>
+<path d="M100 156V171Q100 182 111 182H151V209"/>
+<path d="M300 156V171Q300 182 289 182H249V209"/>
+<text x="310" y="181" class="a head" text-anchor="start">root</text>
+<rect x="112" y="211" width="176" height="32" rx="5" class="p"/><text x="200" y="232" text-anchor="middle">元の Method</text>
+
+</svg>

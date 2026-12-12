@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 241" role="img" aria-labelledby="t d">
+<title id="t">文字列の判定を繰り返す場所</title>
+<desc id="d">Java の C2 はループの前で Latin-1 か確認し、V8 はループ内で文字の格納形式を確認した。</desc>
+<style>
+svg {--ink:#202d3b;--a:#086b64;--b:#9c4f12;--p:#d9f1eb;--q:#fce8d0;--line:#72828f;--bg:#f5f7f6}
+@media(prefers-color-scheme:dark){svg{--ink:#edf2f8;--a:#54ddc6;--b:#ffc084;--p:#103e3b;--q:#4c3220;--line:#98a8b8;--bg:#171e27}}
+text{font:15px -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;fill:var(--ink);font-variant-numeric:tabular-nums}
+.head{font-weight:700} .a{fill:var(--a)} .b{fill:var(--b)} .p{fill:var(--p)} .q{fill:var(--q)}
+path{fill:none;stroke:var(--line);stroke-width:1.4;marker-end:url(#arrow)}
+</style>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><polygon points="0,0 8,4 0,8" fill="var(--line)"/></marker></defs>
+<rect width="400" height="241" rx="9" fill="var(--bg)"/>
+<text x="15" y="26" class="head" text-anchor="start">同じ文字列から数字を 1 桁ずつ読むとき</text>
+<text x="15" y="55" class="a head" text-anchor="start">Java  /  C2</text>
+<rect x="15" y="66" width="136" height="32" rx="5" class="p"/><text x="83" y="87" text-anchor="middle">Latin-1 を確認</text>
+<path d="M151 82H188"/>
+<rect x="190" y="66" width="94" height="32" rx="5" class="p"/><text x="237" y="87" text-anchor="middle">文字を読む</text>
+<path d="M284 82H305"/>
+<rect x="307" y="66" width="78" height="32" rx="5" class="p"/><text x="346" y="87" text-anchor="middle">次の桁</text>
+<path d="M346 98V113H237V100"/>
+<line x1="15" x2="385" y1="128" y2="128" stroke="var(--line)" opacity=".4"/>
+<text x="15" y="155" class="b head" text-anchor="start">V8  /  TurboFan</text>
+<rect x="15" y="166" width="136" height="32" rx="5" class="q"/><text x="83" y="187" text-anchor="middle">格納形式を判定</text>
+<path d="M151 182H188"/>
+<rect x="190" y="166" width="94" height="32" rx="5" class="p"/><text x="237" y="187" text-anchor="middle">文字を読む</text>
+<path d="M284 182H305"/>
+<rect x="307" y="166" width="78" height="32" rx="5" class="p"/><text x="346" y="187" text-anchor="middle">次の桁</text>
+<path d="M346 198V218H83V200"/>
+
+</svg>

@@ -4,7 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {% seo %}
-  <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}?v=3">
+  <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}?v=4">
+  {% if page.episode %}<script defer src="{{ '/assets/figures.js' | relative_url }}"></script>{% endif %}
 </head>
 <body>
   <header class="site-header">

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 204" role="img" aria-labelledby="t d">
+<title id="t">メタデータの二重保存</title>
+<desc id="d">単独の rmeta と rlib 内の同じメタデータは各 81.67 MiB。残りは 35.39 MiB。棒は同じ縮尺。</desc>
+<style>
+svg {--ink:#202d3b;--a:#086b64;--b:#9c4f12;--p:#d9f1eb;--q:#fce8d0;--line:#72828f;--bg:#f5f7f6}
+@media(prefers-color-scheme:dark){svg{--ink:#edf2f8;--a:#54ddc6;--b:#ffc084;--p:#103e3b;--q:#4c3220;--line:#98a8b8;--bg:#171e27}}
+text{font:15px -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;fill:var(--ink);font-variant-numeric:tabular-nums}
+.head{font-weight:700} .a{fill:var(--a)} .b{fill:var(--b)} .p{fill:var(--p)} .q{fill:var(--q)}
+path{fill:none;stroke:var(--line);stroke-width:1.4;marker-end:url(#arrow)}
+</style>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><polygon points="0,0 8,4 0,8" fill="var(--line)"/></marker></defs>
+<rect width="400" height="204" rx="9" fill="var(--bg)"/>
+<text x="15" y="26" class="head" text-anchor="start">98 組のファイルに残ったメタデータ</text>
+<text x="16" y="56" class="" text-anchor="start">単独の .rmeta</text>
+<rect x="16" y="65" width="252" height="32" rx="5" class="p"/><text x="142" y="86" text-anchor="middle">81.67 MiB</text>
+<text x="16" y="125" class="" text-anchor="start">.rlib の中身</text>
+<rect x="16" y="133" width="252" height="32" rx="5" class="p"/><text x="142" y="154" text-anchor="middle">81.67 MiB</text>
+<rect x="270" y="133" width="109" height="32" rx="5" class="q"/><text x="324.5" y="154" text-anchor="middle">35.39 MiB</text>
+<text x="142" y="189" class="a head" text-anchor="middle">同じメタデータ</text>
+<text x="325" y="189" class="b head" text-anchor="middle">その他</text>
+
+</svg>
