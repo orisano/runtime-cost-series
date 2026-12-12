@@ -14,6 +14,9 @@
   </header>
   <main class="wrap">
     <article class="post">
+      {% if page.episode %}
+      <div class="episode">第 {{ page.episode }} 回</div>
+      {% endif %}
       <h1 class="post-title">{{ page.title }}</h1>
       {{ content }}
     </article>

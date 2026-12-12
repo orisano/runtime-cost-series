@@ -1,5 +1,6 @@
 ---
 layout: page
+episode: 1
 title: "「Java は GC で止まる」は嘘 — p99=238ms の犯人を JFR で追う"
 ---
 

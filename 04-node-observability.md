@@ -1,5 +1,6 @@
 ---
 layout: page
+episode: 4
 title: "await を越えるとスタックは死ぬ — Node.js 可観測性の断絶を cpu-prof で検証する"
 ---
 

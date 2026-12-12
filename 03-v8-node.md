@@ -1,5 +1,6 @@
 ---
 layout: page
+episode: 3
 title: "「V8 は速い」は本当か — JSC との比較と node_modules の起動税"
 ---
 

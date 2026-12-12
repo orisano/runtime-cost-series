@@ -1,5 +1,6 @@
 ---
 layout: page
+episode: 2
 title: "native-image は最速か — GraalVM AOT の対価を解剖する"
 ---
 
