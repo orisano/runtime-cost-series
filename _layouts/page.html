@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% seo %}
+  <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-title" href="{{ '/' | relative_url }}">言語ランタイムのコスト構造を計測で解剖する</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <article class="post">
+      <h1 class="post-title">{{ page.title }}</h1>
+      {{ content }}
+    </article>
+    <nav class="backnav"><a href="{{ '/' | relative_url }}">&larr; 目次に戻る</a></nav>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>計測環境: Ryzen 9 9955HX / Debian 13 / 2026-12 — ソース: <a href="https://github.com/orisano/runtime-cost-series">GitHub</a></span>
+    </div>
+  </footer>
+</body>
+</html>
