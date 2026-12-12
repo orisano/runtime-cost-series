@@ -1,7 +1,7 @@
 ---
 layout: page
 episode: 5
-title: "Rust の release 版が debug 版より遅い？ 機械語を読んで LLVM にパッチを書いた"
+title: "Rust の release 版が debug 版より遅い？ 手元の LLVM にパッチを当てて検証した"
 ---
 
 > **計測から生まれた問い**　なぜ図形の面積を足すループだけ、release 版のほうが遅くなったのでしょうか。
@@ -117,26 +117,40 @@ double reduce(double (*f)(double), const double *xs, long n) {
 
 関連する [LLVM の issue #135639](https://github.com/llvm/llvm-project/issues/135639) も退避先からの読み戻しを扱っています。ただし、あちらは繰り返し読み出す場合で、今回のように書き込み直後のレジスタ値を再利用する場合とは条件が異なります。
 
-## LLVM にパッチを書く
+## 手元の LLVM で読み戻しを減らしてみる
 
-ここまで来ると、回避策を見つけるだけで終わるのは惜しくなりました。
+ループ末尾の読み戻しをレジスタ間のコピーに替えると、どれだけ速くなるでしょうか。これを確かめるために LLVM のパッチを書き、手元で試しました。**このパッチは LLVM プロジェクトには送っていません。**
 
 余計な命令を生成していたのは、LLVM のレジスタ割り当て器（greedy register allocator）で退避を担当する部分です。ループの次の反復に値を渡すために、同じスタック位置への書き込み（`MOVSDmr`）と読み戻し（`MOVSDrm`）を続けて生成していました。
 
 割り当て器そのものを変えると修正が大がかりになります。そこで、割り当て後の命令列を整理する既存の処理 [MachineLateInstrsCleanup](https://raw.githubusercontent.com/llvm/llvm-project/29071ee/llvm/lib/CodeGen/MachineLateInstrsCleanup.cpp) に手を入れました。ここにはすでに退避先を追跡する仕組みがあります。
 
-```text
-for 各 MBB:
-    FI → {store MI, src reg} を追跡  (spill slot への最新 store)
-    reload (LD FI→R2) を見つけたら:
-        SrcReg が store 時点から未 clobber なら
-        → COPY R2←SrcReg に置換  (FR64 同士なので movapd になる)
-        元のレジスタが変更された場合や退避先が上書きされ得る場合は追跡をやめる
-        退避領域の先頭から全体を読み書きし、サイズとレジスタクラスが一致する場合に限る
-        順序制約のある場合は対象外
+同じ基本ブロックの中で、スタックの退避先ごとに、最後に書き込んだ命令と書き込み元のレジスタを記録します。読み戻すときに、元のレジスタにまだ同じ値が残っていれば、そこからコピーできます。途中でレジスタが書き換わったり、退避先が上書きされる可能性があったりすれば、追跡をやめます。
+
+退避先が同じでも、読み書きする範囲やレジスタの種類が違えば、そのままコピーできません。そこで `canForwardSpill` で、退避領域の先頭から全体を読み書きしているか、レジスタクラスが一致するかなどを確認します。
+
+実際の差分から、条件を満たしたときの処理を抜き出します。`SrcReg` が書き込み元、`DstReg` が読み戻し先です。
+
+```diff
++        StoreMI->clearRegisterKills(SrcReg, TRI);
++        MachineInstr *CopyMI =
++            BuildMI(*MBB, MI, MI.getDebugLoc(), TII->get(TargetOpcode::COPY),
++                    DstReg)
++                .addReg(SrcReg);
++        MI.eraseFromParent();
 ```
 
+`clearRegisterKills` で、書き込みが `SrcReg` の最後の使用だという印を消します。続いて `BuildMI` でレジスタ間の `COPY` を挿入し、`MI.eraseFromParent()` で元の読み戻し命令を削除します。
+
 この例では、最後の `movsd 8(%rsp),%xmm0` を `movapd %xmm1,%xmm0` に置き換えます。直前の書き込みは残っています。両命令で上位 64 ビットの扱いは異なりますが、ここで使うのは下位 64 ビットの倍精度の値だけです。任意の命令列で安全に置き換えられるわけではありません。
+
+<details class="patch">
+<summary>LLVM のパッチ全文を読む（実装と x86 の MIR テスト、378 行）</summary>
+{% capture llvm_diff %}{% include_relative assets/patches/mlc-forward.patch %}{% endcapture %}
+<pre><code>{{ llvm_diff | escape }}</code></pre>
+</details>
+
+<a href="{{ '/assets/patches/mlc-forward.patch' | relative_url }}" download="mlc-forward.patch">パッチをダウンロード（mlc-forward.patch）</a>
 
 パッチの効果は、冒頭の Rust アプリとは別の小さなプログラムで測りました。LLVM の開発版（`29071ee`）と修正版の `llc` に同じ `reduce.ll` を渡し、生成した関数を C から呼び出します。4,096 要素の集計を 5,000 回、合計 2,048 万回の間接呼び出しです。同じ論理 CPU に固定して実行順を交互に入れ替え、各 5 回の中央値を取りました。
 
@@ -166,8 +180,6 @@ PGO を試すなら、学習用の入力を変えたバイナリを複数作り�
 perf で数えた実行命令数は release 版のほうが少なくなりました。ところが、次の反復に合計値を渡す箇所には余分な読み戻しが残っていました。
 
 この読み戻しを置き換えた最小例は約 1.66 倍速くなりました。冒頭の Rust の 85ms と 49ms の差にも同じ命令列が関係していそうですが、パッチ適用前後で Rust のベンチマーク全体を比較した数字ではありません。
-
-ここまでの結果は手元でパッチを当てて確認したものです。LLVM 本体への報告はこれからで、issue や PR の本文の執筆と AI 利用の開示については [LLVM の AI Tool Policy](https://llvm.org/docs/AIToolPolicy.html) に従います。
 
 ---
 

@@ -339,4 +339,4 @@ PHP は 8.6.0 で OPcache を有効、JIT を無効にしました。常駐 3 �
 
 ---
 
-次回は [Rust の release 版が debug 版より遅くなった例](./05-rust-llvm-optimization-regression.md) を追います。生成された機械語を調べるうちに、とうとう LLVM にパッチを書くところまで行きました。
+次回は [Rust の release 版が debug 版より遅くなった例](./05-rust-llvm-optimization-regression.md) を追います。生成された機械語を調べ、手元の LLVM にパッチを当てて、実行時間がどう変わるか確かめました。

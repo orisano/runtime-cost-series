@@ -1,0 +1,378 @@
+diff --git a/llvm/lib/CodeGen/MachineLateInstrsCleanup.cpp b/llvm/lib/CodeGen/MachineLateInstrsCleanup.cpp
+index b8e8b4aa3..67d5dee68 100644
+--- a/llvm/lib/CodeGen/MachineLateInstrsCleanup.cpp
++++ b/llvm/lib/CodeGen/MachineLateInstrsCleanup.cpp
+@@ -15,6 +15,13 @@
+ // alias IR values, so an earlier reload can be reused as long as nothing in
+ // between may have written to that same slot.
+ //
++// A reload can also be replaced by a register move if the slot was written
++// by a store from a register that still holds the value:
++//   MOVSDmr %stack.0, $xmm1 ; ... ; $xmm0 = MOVSDrm %stack.0
++//     =>  $xmm0 = COPY $xmm1
++// This occurs for example when the register allocator transfers a loop-carried
++// value through a spill slot around a call.
++//
+ //===----------------------------------------------------------------------===//
+ 
+ #include "llvm/CodeGen/MachineLateInstrsCleanup.h"
+@@ -27,6 +34,7 @@
+ #include "llvm/CodeGen/MachineFunction.h"
+ #include "llvm/CodeGen/MachineFunctionPass.h"
+ #include "llvm/CodeGen/MachineInstr.h"
++#include "llvm/CodeGen/MachineInstrBuilder.h"
+ #include "llvm/CodeGen/MachineOperand.h"
+ #include "llvm/CodeGen/TargetInstrInfo.h"
+ #include "llvm/CodeGen/TargetRegisterInfo.h"
+@@ -42,6 +50,8 @@ using namespace llvm;
+ STATISTIC(NumRemoved, "Number of redundant instructions removed.");
+ STATISTIC(NumSpillSlotReloadsRemoved,
+           "Number of redundant spill-slot reloads removed.");
++STATISTIC(NumSpillSlotReloadsForwarded,
++          "Number of spill-slot reloads replaced by register moves.");
+ 
+ namespace {
+ 
+@@ -187,6 +197,36 @@ static bool isSpillSlotReload(const MachineInstr &MI,
+          MFI.isSpillSlotObjectIndex(FI);
+ }
+ 
++// A shared frame index alone does not imply the same byte range or the
++// same register representation. Only forward full, known-size slot accesses
++// with matching explicit operand constraints.
++static bool canForwardSpill(const MachineInstr &Store, Register Src,
++                            const MachineInstr &Load, Register Dst, int FI,
++                            const MachineFrameInfo &MFI,
++                            const TargetInstrInfo &TII) {
++  if (!Store.hasOneMemOperand() || Store.mayLoad())
++    return false;
++  const auto *S = *Store.memoperands_begin();
++  const auto *L = *Load.memoperands_begin();
++  if (S->getOffset() != 0 || L->getOffset() != 0 ||
++      S->getSize() != L->getSize() || !S->getSize().hasValue() ||
++      S->getSize().isScalable() ||
++      S->getSize().getValue().getFixedValue() !=
++          static_cast<uint64_t>(MFI.getObjectSize(FI)))
++    return false;
++  int Use = Store.findRegisterUseOperandIdx(Src, nullptr);
++  int Def = Load.findRegisterDefOperandIdx(Dst, nullptr);
++  if (Use < 0 || Def < 0 ||
++      static_cast<unsigned>(Use) >= Store.getDesc().getNumOperands() ||
++      static_cast<unsigned>(Def) >= Load.getDesc().getNumOperands() ||
++      Store.getOperand(Use).isUndef() ||
++      Store.getOperand(Use).getSubReg() || Load.getOperand(Def).getSubReg())
++    return false;
++  const TargetRegisterClass *RC = TII.getRegClass(Store.getDesc(), Use);
++  return RC && RC == TII.getRegClass(Load.getDesc(), Def) &&
++         RC->contains(Src) && RC->contains(Dst);
++}
++
+ // Return true if MI is a potential candidate for reuse/removal and if so
+ // also the register it defines in DefedReg.  A candidate is a simple
+ // instruction that has only one register definition and the only reg it may
+@@ -248,12 +288,20 @@ bool MachineLateInstrsCleanup::processBlock(MachineBasicBlock *MBB) {
+   MachineFunction *MF = MBB->getParent();
+   const MachineFrameInfo &MFI = MF->getFrameInfo();
+   Register FrameReg = TRI->getFrameRegister(*MF);
++
++  // Track the register that was most recently stored to each spill slot, so
++  // that a following reload of the slot can be forwarded to that register.
++  // Only stores to a slot that cannot be written by anything else are tracked.
++  // This is per-block only; entries are not propagated across blocks.
++  SmallDenseMap<int, std::pair<MachineInstr *, Register>> SlotStores;
++
+   for (MachineInstr &MI : llvm::make_early_inc_range(*MBB)) {
+     // If FrameReg is modified, no previous load-address instructions (using
+     // it) are valid.
+     if (MI.modifiesRegister(FrameReg, TRI)) {
+       MBBDefs.clear();
+       MBBKills.clear();
++      SlotStores.clear();
+       continue;
+     }
+ 
+@@ -271,6 +319,50 @@ bool MachineLateInstrsCleanup::processBlock(MachineBasicBlock *MBB) {
+       continue;
+     }
+ 
++    // Check whether this reload of a spill slot can be replaced by a register
++    // move of the register that was last stored to the slot:
++    //   MOVSDmr %stack.0, $xmm1 ; ... ; $xmm0 = MOVSDrm %stack.0
++    //     =>  $xmm0 = COPY $xmm1
++    int LoadSlot;
++    if (isSpillSlotReload(MI, *TII, MFI)) {
++      Register DstReg = TII->isLoadFromStackSlotPostFE(MI, LoadSlot);
++      auto It = DstReg && !MI.hasOrderedMemoryRef() ? SlotStores.find(LoadSlot)
++                                                  : SlotStores.end();
++      if (It != SlotStores.end() &&
++          canForwardSpill(*It->second.first, It->second.second, MI, DstReg,
++                          LoadSlot, MFI, *TII)) {
++        MachineInstr *StoreMI = It->second.first;
++        Register SrcReg = It->second.second;
++        LLVM_DEBUG(dbgs() << "Forwarding store through reload in "
++                          << printMBBReference(*MBB) << ":\n  " << *StoreMI
++                          << "  " << MI);
++        // SrcReg stays live until the new copy: clear any kill flag on the
++        // store's use of it.
++        StoreMI->clearRegisterKills(SrcReg, TRI);
++        MachineInstr *CopyMI =
++            BuildMI(*MBB, MI, MI.getDebugLoc(), TII->get(TargetOpcode::COPY),
++                    DstReg)
++                .addReg(SrcReg);
++        MI.eraseFromParent();
++        ++NumSpillSlotReloadsForwarded;
++        Changed = true;
++        // The new COPY defines DstReg, which invalidates entries that track
++        // its old value or that stored from it.
++        MBBDefs.remove_if([&](const auto &Entry) {
++          Register Reg = Entry.first;
++          if (CopyMI->modifiesRegister(Reg, TRI)) {
++            MBBKills.erase(Reg);
++            return true;
++          }
++          return false;
++        });
++        SlotStores.remove_if([&](const auto &Entry) {
++          return CopyMI->modifiesRegister(Entry.second.second, TRI);
++        });
++        continue;
++      }
++    }
++
+     // Clear any entries in map that MI clobbers. A register redefinition
+     // invalidates every kind of tracked instruction, and a store that may write
+     // a spill slot invalidates a reload of that slot.
+@@ -289,6 +381,12 @@ bool MachineLateInstrsCleanup::processBlock(MachineBasicBlock *MBB) {
+         MBBKills[Reg].push_back(&MI);
+       return false;
+     });
++    SlotStores.remove_if([&](const auto &Entry) {
++      return MI.modifiesRegister(Entry.second.second, TRI) ||
++             (MIMayStore && MI.mayAlias(static_cast<AAResults *>(nullptr),
++                                        *Entry.second.first,
++                                        /*UseTBAA=*/false));
++    });
+ 
+     // Record this MI for potential later reuse.
+     if (IsCandidate) {
+@@ -297,6 +395,17 @@ bool MachineLateInstrsCleanup::processBlock(MachineBasicBlock *MBB) {
+       MBBDefs[DefedReg] = &MI;
+       assert(!MBBKills.count(DefedReg) && "Should already have been removed.");
+     }
++
++    // Record a plain store to a spill slot; a later reload of the same slot
++    // can then be replaced by a move of the stored register.
++    int StoreSlot;
++    if (Register SrcReg = TII->isStoreToStackSlotPostFE(MI, StoreSlot)) {
++      int SrcOp = MI.findRegisterUseOperandIdx(SrcReg, TRI);
++      if (MFI.isSpillSlotObjectIndex(StoreSlot) &&
++          !MFI.isFixedObjectIndex(StoreSlot) && !MI.hasOrderedMemoryRef() &&
++          (SrcOp == -1 || !MI.getOperand(SrcOp).isUndef()))
++        SlotStores[StoreSlot] = {&MI, SrcReg};
++    }
+   }
+ 
+   return Changed;
+diff --git a/llvm/test/CodeGen/X86/machine-latecleanup-spill-reloads.mir b/llvm/test/CodeGen/X86/machine-latecleanup-spill-reloads.mir
+index ac7378af5..478f50252 100644
+--- a/llvm/test/CodeGen/X86/machine-latecleanup-spill-reloads.mir
++++ b/llvm/test/CodeGen/X86/machine-latecleanup-spill-reloads.mir
+@@ -68,6 +68,34 @@
+     ret void
+   }
+ 
++  define void @reload_forwarded_through_store() {
++    ret void
++  }
++
++  define void @fp_reload_forwarded_through_store() {
++    ret void
++  }
++
++  define void @reload_not_forwarded_after_src_redef() {
++    ret void
++  }
++
++  define void @reload_forwarded_from_latest_store() {
++    ret void
++  }
++
++  define void @reload_not_forwarded_after_call_clobbering_src() #0 {
++    ret void
++  }
++
++  define void @no_forward_different_offset() {
++    ret void
++  }
++
++  define void @no_forward_different_register_class() {
++    ret void
++  }
++
+   declare void @sink()
+ 
+   attributes #0 = { "frame-pointer"="all" }
+@@ -110,7 +138,7 @@ body:             |
+     ; CHECK-LABEL: name: same_spill_slot_store_blocks_reload_reuse
+     ; CHECK:      $rax = MOV64rm $rsp, 1, $noreg, 32, $noreg :: (load (s64) from %stack.0)
+     ; CHECK-NEXT: MOV64mr $rsp, 1, $noreg, 32, $noreg, $rcx :: (store (s64) into %stack.0)
+-    ; CHECK-NEXT: $rax = MOV64rm $rsp, 1, $noreg, 32, $noreg :: (load (s64) from %stack.0)
++    ; CHECK-NEXT: $rax = COPY $rcx
+     ; CHECK-NEXT: MOV64mr $rsp, 1, $noreg, 40, $noreg, $rax :: (store (s64) into %stack.1)
+     ; CHECK-NEXT: RET64
+     $rax = MOV64rm $rsp, 1, $noreg, 32, $noreg :: (load (s64) from %stack.0)
+@@ -490,3 +518,154 @@ body:             |
+     MOV64mr $rsp, 1, $noreg, 40, $noreg, $rcx :: (store (s64) into %stack.1)
+     RET64
+ ...
++---
++# A reload of a slot that was just written by a store from a register is
++# replaced by a register move; the kill flag on the stored register is cleared.
++name:            reload_forwarded_through_store
++tracksRegLiveness: true
++frameInfo:
++  stackSize:       48
++  maxAlignment:    8
++stack:
++  - { id: 0, type: spill-slot, offset: -16, size: 8, alignment: 8 }
++body:             |
++  bb.0:
++    liveins: $rcx
++
++    ; CHECK-LABEL: name: reload_forwarded_through_store
++    ; CHECK:      MOV64mr $rsp, 1, $noreg, 32, $noreg, $rcx :: (store (s64) into %stack.0)
++    ; CHECK-NEXT: $rax = COPY $rcx
++    ; CHECK-NEXT: RET64
++    MOV64mr $rsp, 1, $noreg, 32, $noreg, killed $rcx :: (store (s64) into %stack.0)
++    $rax = MOV64rm $rsp, 1, $noreg, 32, $noreg :: (load (s64) from %stack.0)
++    RET64
++...
++---
++# Same forwarding applies to scalar floating point spills/reloads.
++name:            fp_reload_forwarded_through_store
++tracksRegLiveness: true
++frameInfo:
++  stackSize:       48
++  maxAlignment:    8
++stack:
++  - { id: 0, type: spill-slot, offset: -16, size: 8, alignment: 8 }
++body:             |
++  bb.0:
++    liveins: $xmm1
++
++    ; CHECK-LABEL: name: fp_reload_forwarded_through_store
++    ; CHECK:      MOVSDmr $rsp, 1, $noreg, 32, $noreg, $xmm1 :: (store (s64) into %stack.0)
++    ; CHECK-NEXT: $xmm0 = COPY $xmm1
++    ; CHECK-NEXT: RET64
++    MOVSDmr $rsp, 1, $noreg, 32, $noreg, $xmm1 :: (store (s64) into %stack.0)
++    $xmm0 = MOVSDrm_alt $rsp, 1, $noreg, 32, $noreg :: (load (s64) from %stack.0)
++    RET64
++...
++---
++# If the stored register was redefined between the store and the reload, the
++# slot no longer holds its value and the reload must stay.
++name:            reload_not_forwarded_after_src_redef
++tracksRegLiveness: true
++frameInfo:
++  stackSize:       48
++  maxAlignment:    8
++stack:
++  - { id: 0, type: spill-slot, offset: -16, size: 8, alignment: 8 }
++body:             |
++  bb.0:
++    liveins: $rcx
++
++    ; CHECK-LABEL: name: reload_not_forwarded_after_src_redef
++    ; CHECK:      MOV64mr $rsp, 1, $noreg, 32, $noreg, $rcx :: (store (s64) into %stack.0)
++    ; CHECK-NEXT: $rcx = MOV64ri 1
++    ; CHECK-NEXT: $rax = MOV64rm $rsp, 1, $noreg, 32, $noreg :: (load (s64) from %stack.0)
++    ; CHECK-NEXT: RET64
++    MOV64mr $rsp, 1, $noreg, 32, $noreg, $rcx :: (store (s64) into %stack.0)
++    $rcx = MOV64ri 1
++    $rax = MOV64rm $rsp, 1, $noreg, 32, $noreg :: (load (s64) from %stack.0)
++    RET64
++...
++---
++# A second store to the same slot replaces the forwarded register.
++name:            reload_forwarded_from_latest_store
++tracksRegLiveness: true
++frameInfo:
++  stackSize:       48
++  maxAlignment:    8
++stack:
++  - { id: 0, type: spill-slot, offset: -16, size: 8, alignment: 8 }
++body:             |
++  bb.0:
++    liveins: $rcx, $rdx
++
++    ; CHECK-LABEL: name: reload_forwarded_from_latest_store
++    ; CHECK:      MOV64mr $rsp, 1, $noreg, 32, $noreg, $rcx :: (store (s64) into %stack.0)
++    ; CHECK-NEXT: MOV64mr $rsp, 1, $noreg, 32, $noreg, $rdx :: (store (s64) into %stack.0)
++    ; CHECK-NEXT: $rax = COPY $rdx
++    ; CHECK-NEXT: RET64
++    MOV64mr $rsp, 1, $noreg, 32, $noreg, $rcx :: (store (s64) into %stack.0)
++    MOV64mr $rsp, 1, $noreg, 32, $noreg, $rdx :: (store (s64) into %stack.0)
++    $rax = MOV64rm $rsp, 1, $noreg, 32, $noreg :: (load (s64) from %stack.0)
++    RET64
++...
++---
++# A call clobbers the (caller-saved) stored register, so the reload stays.
++name:            reload_not_forwarded_after_call_clobbering_src
++tracksRegLiveness: true
++frameInfo:
++  stackSize:       48
++  maxAlignment:    8
++stack:
++  - { id: 0, type: spill-slot, offset: -16, size: 8, alignment: 8 }
++body:             |
++  bb.0:
++    liveins: $rdx
++
++    ; CHECK-LABEL: name: reload_not_forwarded_after_call_clobbering_src
++    ; CHECK:      MOV64mr $rsp, 1, $noreg, 32, $noreg, $rdx :: (store (s64) into %stack.0)
++    ; CHECK-NEXT: CALL64pcrel32 target-flags(x86-plt) @sink, csr_64, implicit $rsp, implicit $ssp, implicit-def $rsp, implicit-def $ssp
++    ; CHECK-NEXT: $rax = MOV64rm $rsp, 1, $noreg, 32, $noreg :: (load (s64) from %stack.0)
++    ; CHECK-NEXT: RET64
++    MOV64mr $rsp, 1, $noreg, 32, $noreg, $rdx :: (store (s64) into %stack.0)
++    CALL64pcrel32 target-flags(x86-plt) @sink, csr_64, implicit $rsp, implicit $ssp, implicit-def $rsp, implicit-def $ssp
++    $rax = MOV64rm $rsp, 1, $noreg, 32, $noreg :: (load (s64) from %stack.0)
++    RET64
++...
++---
++name:            no_forward_different_offset
++tracksRegLiveness: true
++frameInfo:
++  stackSize:       48
++  maxAlignment:    8
++stack:
++  - { id: 0, type: spill-slot, offset: -16, size: 16, alignment: 8 }
++body:             |
++  bb.0:
++    liveins: $rcx
++
++    ; CHECK-LABEL: name: no_forward_different_offset
++    ; CHECK:      MOV64mr $rsp, 1, $noreg, 32, $noreg, $rcx
++    ; CHECK-NEXT: $rax = MOV64rm $rsp, 1, $noreg, 40, $noreg
++    MOV64mr $rsp, 1, $noreg, 32, $noreg, $rcx :: (store (s64) into %stack.0)
++    $rax = MOV64rm $rsp, 1, $noreg, 40, $noreg :: (load (s64) from %stack.0 + 8)
++    RET64
++...
++---
++name:            no_forward_different_register_class
++tracksRegLiveness: true
++frameInfo:
++  stackSize:       48
++  maxAlignment:    8
++stack:
++  - { id: 0, type: spill-slot, offset: -16, size: 8, alignment: 8 }
++body:             |
++  bb.0:
++    liveins: $rcx
++
++    ; CHECK-LABEL: name: no_forward_different_register_class
++    ; CHECK:      MOV64mr $rsp, 1, $noreg, 32, $noreg, $rcx
++    ; CHECK-NEXT: $xmm0 = MOVSDrm $rsp, 1, $noreg, 32, $noreg
++    MOV64mr $rsp, 1, $noreg, 32, $noreg, $rcx :: (store (s64) into %stack.0)
++    $xmm0 = MOVSDrm $rsp, 1, $noreg, 32, $noreg :: (load (s64) from %stack.0)
++    RET64
++...

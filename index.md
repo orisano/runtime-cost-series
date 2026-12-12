@@ -35,7 +35,7 @@ axum アプリの初回 release ビルドは約 15 秒。そのうち約 14 秒�
 
 debug と release を両方ビルドすると、`target` は約 765 MiB に膨らみました。このうち差分コンパイル用のキャッシュは約 30 MiB。残りを何が占めているのか、ライブラリを開いて調べます。
 
-### 第5回　[Rust の release 版が debug 版より遅い？ 機械語を読んで LLVM にパッチを書いた](./05-rust-llvm-optimization-regression.md)
+### 第5回　[Rust の release 版が debug 版より遅い？ 手元の LLVM にパッチを当てて検証した](./05-rust-llvm-optimization-regression.md)
 
 **計測から生まれた問い**　なぜ図形の面積を足すループだけ、release 版のほうが遅くなったのか。
 

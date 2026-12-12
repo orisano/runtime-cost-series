@@ -301,3 +301,10 @@ td:first-child { white-space: nowrap; }
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+.patch summary {
+  color: var(--accent);
+  font-weight: 700;
+  cursor: pointer;
+}
+.patch pre { max-height: 65vh; }
