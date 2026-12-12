@@ -4,7 +4,9 @@ episode: 3
 title: "V8 はどんなときに速いのか？ Node.js と Bun で計算と起動を比べる"
 ---
 
-整数の配列をソートすると、Node.js で 47ms、Bun で 4.5ms。ところが、天体の動きを計算する `nbody` では Node.js のほうが速かった。
+> **検証する俗説** 「同じ JavaScript なら Bun のほうが Node.js より速い」
+>
+> **測ってわかったこと** 整数のソートは Bun が約 10 倍速かった。一方、天体の動きを計算する `nbody` では Node.js が 12.5ms、Bun が 18.2ms。どちらが速いかは、アプリが何に時間を使うかで変わる。
 
 [前回](./02-native-image.md)は Java の起動時間と定常時の性能を比べた。今回は、同じ JavaScript を Node.js（V8）と Bun（JavaScriptCore、以下 JSC）で動かし、処理の内容や使える CPU の数によって、どこまで結果が変わるのかを調べた。
 

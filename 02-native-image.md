@@ -4,11 +4,11 @@ episode: 2
 title: "GraalVM Native Image は起動が速い。負荷をかけ続けるとどうなるか"
 ---
 
-Quarkus アプリを起動して `/hello` の HTTP 200 を確認するまで、10.84ms。GraalVM Native Image で事前に機械語へコンパイル（AOT コンパイル）したときの結果です。[前回](./01-jvm-gc-memory.md)見たとおり、メモリ使用量も JVM 版より少なくて済みます。
+> **検証する俗説** 「Java は事前に機械語にしておけば、起動も実行も速くなる」
+>
+> **測ってわかったこと** Native Image 版の Quarkus は 10.84ms で起動を確認できました。一方、負荷をかけ続けたときの `/work` の処理件数は、Quarkus で JVM 版の 37%、Spring Boot で 44% でした。
 
-では、JVM がウォームアップを終えたあとも、Native Image 版は同じように速いのでしょうか。
-
-Spring Boot 4.2.0 と Quarkus 4.0.2 の `/work` では、**Native Image 版が 1 秒間に処理できたリクエストは JVM 版の約 4 割**でした。どこで差がつくのか、Web アプリと、処理を一つずつ切り出したベンチマークの両方で調べました。
+[前回](./01-jvm-gc-memory.md)見たとおり、今回の Spring Boot では Native Image 版のほうが JVM 版よりメモリ使用量が少なくて済みます。事前に機械語を生成する AOT コンパイルは、起動時間の短縮にも効きます。では、負荷をかけ続けると、どこで JVM 版に差をつけられるのでしょうか。
 
 ## 検証方法
 

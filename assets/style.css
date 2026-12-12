@@ -111,6 +111,22 @@ body {
   color: var(--ink-weak);
 }
 
+/* Article opening summary */
+.post-title + blockquote {
+  background: var(--accent-soft);
+  color: var(--ink);
+  border-left-color: var(--accent);
+  padding: 1rem 1.15rem;
+}
+.post-title + blockquote p { margin: 0; }
+.post-title + blockquote p + p { margin-top: 0.85rem; }
+.post-title + blockquote p > strong:first-child {
+  display: block;
+  color: var(--accent);
+  font-size: 0.875em;
+  margin-bottom: 0.15rem;
+}
+
 /* ------- code ------- */
 code {
   font-family: var(--mono);
