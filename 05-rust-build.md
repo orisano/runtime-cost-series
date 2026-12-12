@@ -10,7 +10,7 @@ title: "Rust のビルドはどこに時間がかかるのか？ axum アプリ�
 
 ソースコードの末尾に空行を一つ足しても、プログラムの動作は変わりません。それでも `cargo build --release` を実行すると、何を作り直すのでしょうか。
 
-[前回](./04-node-observability.md)は実行中の処理を追いました。今回は Cargo のビルド時間を調べます。対象は axum、tokio（full）、serde、serde_json、reqwest を使う Web アプリです。Ryzen 9 9955HX、Debian 13、Rust 1.100.1 で、ビルドに使える論理 CPU を 4 個に制限しました。
+[前回](./04-node-async-cpu-profiles.md)は実行中の処理を追いました。今回は Cargo のビルド時間を調べます。対象は axum、tokio（full）、serde、serde_json、reqwest を使う Web アプリです。Ryzen 9 9955HX、Debian 13、Rust 1.100.1 で、ビルドに使える論理 CPU を 4 個に制限しました。
 
 ## 初回ビルドにかかる時間
 
@@ -112,7 +112,7 @@ Rust 1.100.1 の release 版、Node.js 26.15.0 の `node:http`、Spring Boot 4.2
 | /work req/s | **93,883** | 12,763 | 86,568 |
 | 起動直前から `/hello` の HTTP 200 確認まで（20 回の中央値） | 3.07ms | 20.31ms | 819.07ms |
 
-axum は固定文字列なら毎秒約 74 万件、商品を並べて返す処理を加えると約 9.4 万件でした。ただし、Rust 版はリクエストごとに乱数の種を同じ値に戻し、価格も小数点以下 3 桁までです。Node.js と Java は毎回違う商品を生成し、価格の桁数も異なります。さらに表の Node.js は 1 ワーカーです。[第3回](./03-v8-node.md)で 4 ワーカーにすると、元の処理でも毎秒約 5 万件になりました。
+axum は固定文字列なら毎秒約 74 万件、商品を並べて返す処理を加えると約 9.4 万件でした。ただし、Rust 版はリクエストごとに乱数の種を同じ値に戻し、価格も小数点以下 3 桁までです。Node.js と Java は毎回違う商品を生成し、価格の桁数も異なります。さらに表の Node.js は 1 ワーカーです。[第3回](./03-node-vs-bun.md)で 4 ワーカーにすると、元の処理でも毎秒約 5 万件になりました。
 
 ### 並べる商品と返す JSON をそろえたらどうなるか
 
@@ -146,4 +146,4 @@ PHP は 8.6.0 で OPcache を有効、JIT を無効にしました。常駐 3 �
 
 ---
 
-次回は [Rust の release 版が debug 版より遅くなった例](./06-llvm-poly-patch.md) を追います。生成された機械語を調べるうちに、とうとう LLVM にパッチを書くところまで行きました。
+次回は [Rust の release 版が debug 版より遅くなった例](./06-rust-llvm-optimization-regression.md) を追います。生成された機械語を調べるうちに、とうとう LLVM にパッチを書くところまで行きました。
