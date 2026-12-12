@@ -5,61 +5,64 @@ title: "言語ランタイムのコスト構造を計測で解剖する"
 
 起動を 780ms 短くするために、ビルドであと 60 秒待つ価値はあるでしょうか。答えは、コードを何度ビルドし、アプリを何度起動し、起動後に何件のリクエストを処理するかで変わります。
 
-Java、JavaScript、Rust、PHP にまつわる俗説を、全 8 回にわたって検証します。予想と違う結果が出たときは、ビルドの記録やヒープダンプ、生成された機械語から原因を追いました。
+気になる問いから読めるよう、全 33 回をテーマ別にまとめました。各回の冒頭に計測結果の要点があります。
 
-## 各回で検証する俗説と問い
+## Java の起動、メモリ、処理性能
 
-### 第1回　[Spring Boot の起動を 819ms から 39ms に。Native Image の代償は？](./01-native-image-build-startup.md)
+- 第1回　[Spring Boot の起動を 819ms から 39ms に。Native Image の代償は？](./01-native-image-build-startup.md)
+- 第2回　[Spring Boot を Native Image にすると、どのスレッドが減るのか](./02-native-image-threads.md)
+- 第3回　[JVM と Native Image のスレッド数の差は、コンテナの大きさで変わるか](./03-jvm-gc-resources.md)
+- 第4回　[手書きのクラスは二つ。7,134 個の Method を持っているのは誰か](./04-spring-method-heap.md)
+- 第5回　[Native Image 版の処理件数は JVM 版の約 4 割。Spring Boot はどこで CPU を使ったか](./05-native-image-throughput.md)
+- 第6回　[整数のソートで Native Image 版の命令数が 5.5 倍になった理由](./06-java-sort-instructions.md)
+- 第7回　[V8、JavaScriptCore、HotSpot は最適化の段階が多いほど速いのか](./07-jit-tiers.md)
 
-**俗説**　「GraalVM Native Image を使うと、Java アプリの起動が速くなる」
+## JavaScript の最適化と GC
 
-Spring Boot の起動確認は 819ms から 39ms に縮みました。一方、クリーンビルドは 4 秒から 64 秒に延び、ピーク時には 7.21 GiB のメモリを使いました。
+- 第8回　[V8 の最適化で JavaScript は C や Java にどこまで迫れるか](./08-v8-jit-performance.md)
+- 第9回　[10 万行を 1,000 行ずつ処理すると、なぜ GC が短くなるのか](./09-v8-gc-batching.md)
+- 第10回　[Java の GC 停止が短いのはメモリに余裕があるからか](./10-js-java-memory-limits.md)
+- 第11回　[同じ数のオブジェクトで Java と JavaScript の GC を比べる](./11-gc-object-lifetime.md)
 
-### 第2回　[起動は速いのに、なぜ Native Image 版の処理件数は JVM 版の約 4 割だったのか](./02-native-image-throughput.md)
+## 文字列、オブジェクト、ソートと HTTP
 
-**続いて検証する問い**　起動の速さは、リクエストを処理する速さにもつながるのか。
+- 第12回　[10 万行をつなぐとき、V8 は何を後回しにするのか](./12-v8-string-concat.md)
+- 第13回　[文字列の集計が遅いのは parseInt か、関数呼び出しか](./13-v8-parse-int.md)
+- 第14回　[なぜ V8 は文字列の格納形式をループの中で確かめるのか](./14-v8-string-layout.md)
+- 第15回　[9,000 万個の Point は本当に作られたか](./15-v8-object-allocation.md)
+- 第16回　[同じ Int32Array のソートが Bun で約 12 倍速かった理由](./16-typed-array-sort.md)
+- 第17回　[Node.js と Bun の起動時間と HTTP スループット](./17-js-startup-http.md)
 
-商品を並べて JSON を返す処理で、Native Image 版の毎秒の処理件数は JVM 版の 37%（Quarkus）、44%（Spring Boot）でした。整数配列のソートでは、JVM の最適化を一つずつ切って差の原因を探ります。
+## Rust のビルド時間とディスク使用量
 
-### 第3回　[V8 の最適化で JavaScript は C や Java にどこまで迫れるか](./03-v8-jit-performance.md)
+- 第18回　[Rust の初回ビルドにかかる 15 秒はどこに消えるか](./18-rust-build-time.md)
+- 第19回　[Rust の再ビルドはリンカを替えれば速くなるか](./19-rust-link-time.md)
+- 第20回　[5.5 MiB の Rust アプリに、なぜ target が 765 MiB 必要なのか](./20-rust-disk.md)
+- 第21回　[Rust はなぜ同じメタデータを二度保存するのか](./21-rust-metadata.md)
 
-**俗説**　「V8 が実行時に最適化するおかげで、JavaScript は C や Java に匹敵するほど速くなる」
+## Rust と LLVM の最適化
 
-マンデルブロ集合の計算は C や Java と同じ約 40ms。ところが、10 万行の文字列を連結すると、V8 は約 50 万個のオブジェクトを作りました。改行で分けるときに何が起きるのか、ヒープと機械語から追います。
+- 第22回　[Rust の release 版が debug 版より遅くなった理由](./22-rust-optimization-regression.md)
+- 第23回　[LLVM の読み戻しを 1 命令置き換えたら、どれだけ速くなるか](./23-llvm-spill-reload.md)
+- 第24回　[図形が 4 種類でも、1 種類だけで学習したほうが速いのはなぜか](./24-rust-pgo.md)
 
-### 第4回　[Rust のビルドはなぜ重い？ ディスクを何に使っている？](./04-rust-build.md)
+## Web サーバーの処理件数と待ち時間
 
-**二つの俗説**　「Rust はビルドが重い」「Rust はディスクを大量に使う」
+- 第25回　[Rust、Node.js、Java、PHP で同じ商品を並べて同じ JSON を返す](./25-http-matched-input.md)
+- 第26回　[PHP の処理件数は、ワーカー数と入力でどう変わるか](./26-php-workers-jit.md)
+- 第27回　[DB 待ちが長いほど、PHP の実行モデルが効く理由](./27-php-io-wait.md)
+- 第28回　[256 接続で 5ms ずつ待つとき、PHP と Java の処理件数を何が決めるか](./28-php-java-concurrency.md)
+- 第29回　[PHP で 300 ファイルを読み込み済みでも、なぜ遅くなるのか](./29-php-initialization.md)
+- 第30回　[HTTP の p99 が 238ms なら、GC で 238ms 止まったのか](./30-http-tail-latency.md)
 
-axum アプリの初回 release ビルドは約 15 秒。そのうち約 14 秒は依存先のビルド待ちでした。空行を足した後は、最終リンクが待ち時間に占める割合は debug で約半分、release で約 3% です。
+## JVM のウォームアップと連載のまとめ
 
-debug と release を両方ビルドすると、`target` は約 765 MiB に膨らみました。このうち差分コンパイル用のキャッシュは約 30 MiB。残りを何が占めているのか、ライブラリを開いて調べます。
+- 第31回　[HotSpot が C2 でコンパイルするのは何回呼ばれたときか](./31-hotspot-c2.md)
+- 第32回　[Spring Boot のウォームアップに何リクエスト必要か](./32-spring-warmup.md)
+- 第33回　[ビルドで待つか、起動で待つか、リクエストのたびに待つか](./33-runtime-costs.md)
 
-### 第5回　[Rust の release 版が debug 版より遅い？ 手元の LLVM にパッチを当てて検証した](./05-rust-llvm-optimization-regression.md)
-
-**計測から生まれた問い**　なぜ図形の面積を足すループだけ、release 版のほうが遅くなったのか。
-
-ソートは release 版で約 30 倍速くなりました。ところが、面積の集計は 49ms から 85ms に延びました。二つのビルドで生成された機械語を比べ、合計値を次の加算に渡す処理を追います。
-
-### 第6回　[DB の応答を待つ間、PHP は次のリクエストを処理できるか](./06-php-compute-io-initialization.md)
-
-**俗説**　「PHP は遅くても、多くの Web アプリでは DB や I/O がボトルネックだから問題ない」
-
-毎秒 1 万件を処理するには、平均 5ms の待ちなら 50 件、50ms なら 500 件が平均して同時に待つことになります。ReactPHP の 1 プロセスで 5ms 待って商品を集計すると、同期的に待つ場合は毎秒 150 件、タイマーで待つ場合は毎秒 5,412 件でした。
-
-### 第7回　[PHP アプリを常駐させると I/O 待ちはどう変わるか？ Java の仮想スレッドとも比べてみた](./07-php-io-vs-java-virtual-threads.md)
-
-**俗説**　「PHP アプリを常駐させれば、I/O 待ちの間に次のリクエストを処理できる」
-
-5ms 待つ処理を 256 接続で試すと、同期的に待つ FrankenPHP は毎秒 782 件、タイマーを使う ReactPHP は毎秒 47,954 件でした。Java では通常スレッドの上限を変え、仮想スレッドとの差を確かめます。
-
-### 第8回　[ビルドで待つか、起動で待つか、リクエストのたびに待つか](./08-build-startup-request-costs.md)
-
-**俗説**　「JVM は起動して数秒たてばウォームアップが終わる」
-
-Spring Boot で商品を並べるメソッドの C2 コンパイルが終わったのは、高負荷では 0.41 秒後（2,389 件の応答後）、毎秒約 10 件の負荷では 33.34 秒後（321 件の応答後）でした。時間と件数の両方から、ウォームアップの進み方を見ます。
-
-## 計測環境
+<details class="evidence" markdown="1">
+<summary>共通の計測環境と、数字を比べるときの注意点</summary>
 
 主な計測は 2026 年 12 月、Ryzen 9 9955HX（16 コア、32 スレッド）、メモリ 29 GiB、Debian 13 のマシンで行いました。HTTP サーバーの比較では原則としてアプリを論理 CPU 2〜5、負荷をかける wrk 4.2.0 を 8〜11 に固定しました。物理コアを 4 個専有したという意味ではありません。
 
@@ -67,4 +70,6 @@ Java は Temurin 25.0.5.1 を使いました。比較に使った構成は、Gra
 
 特に断りのない限り、`/hello` は固定文字列を返し、`/work` は 200 件の商品を生成して価格順に並べ、上位 50 件を JSON で返します。乱数の生成方法や JSON の実装、接続の扱いも含めたアプリ全体の比較です。処理件数は個々の負荷試験の結果で、小さな差が繰り返し再現するとは限りません。
 
-第2・3・5・8回の計算実験の一部には論理 CPU 12〜15（1 個の場合は 12）を使いました。一部の試験は、同じマシンの別の論理 CPU でビルドやほかの試験を進めながら測っています。電力やキャッシュを共有するため、別の試験で得た絶対値の小さな差には注意が必要です。
+計算実験の一部には論理 CPU 12〜15（1 個の場合は 12）を使いました。一部の試験は、同じマシンの別の論理 CPU でビルドやほかの試験を進めながら測っています。電力やキャッシュを共有するため、別の試験で得た絶対値の小さな差には注意が必要です。
+
+</details>

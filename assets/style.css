@@ -220,6 +220,8 @@ td:first-child { white-space: nowrap; }
 
 /* ------- backnav ------- */
 .backnav {
+  display: grid;
+  gap: 1rem;
   margin: 3.5rem 0 0;
   padding-top: 1.2rem;
   border-top: 1px solid var(--line);
@@ -227,6 +229,7 @@ td:first-child { white-space: nowrap; }
   font-family: var(--mono);
 }
 .backnav a { color: var(--ink-weak); text-decoration: none; }
+.backnav [rel="next"] { text-align: right; }
 .backnav a:hover { color: var(--accent); }
 
 @media (max-width: 480px) {
@@ -308,3 +311,21 @@ td:first-child { white-space: nowrap; }
   cursor: pointer;
 }
 .patch pre { max-height: 65vh; }
+
+.evidence {
+  margin: 1.3rem 0;
+  border-left: 3px solid var(--accent);
+  padding-left: 1rem;
+}
+.evidence > summary {
+  cursor: pointer;
+  font-size: .91rem;
+  font-weight: 650;
+  line-height: 1.6;
+  color: var(--accent);
+  padding: .55rem .75rem;
+  background: var(--bg-soft);
+}
+.evidence > summary:hover { text-decoration: underline; }
+.evidence[open] { padding-bottom: .15rem; }
+.evidence[open] h2, .evidence[open] h3 { font-size: 1.05rem; margin-top: 1.6rem; }

@@ -55,7 +55,7 @@ document.querySelectorAll('[data-chart]').forEach(root => {
       break;
     case 'ttfr':
       chart('起動にかかる時間と、起動後の処理件数', options(['Spring Boot', 'Quarkus']),
-        '各項目で上が JVM、下が Native Image です。起動は短いほど、毎秒の応答数は多いほど優れます。',
+        '起動時間は 20 回の中央値。処理件数は予熱後に 30 秒間、各 1 回測った値です。',
         ([spring]) => {
           const [j, n, jr, nr] = spring.checked ? [819.07,39.23,86568,37701] : [431.91,10.84,109294,40128];
           return ['<b>/hello の初回応答まで</b>' + bar('JVM', j + ' ms', j / 9) + bar('Native Image', n + ' ms', 0, n / 9)
@@ -140,7 +140,7 @@ document.querySelectorAll('[data-chart]').forEach(root => {
       break;
     case 'io':
       chart('5 ms 待つ処理のスループット', options(['64 接続', '256 接続']),
-        '棒の右端は毎秒 51,200 件で固定しています。Spring Boot は仮想スレッド、FrankenPHP は同期処理の 4 ワーカーです。',
+        '64 接続は 30 秒、256 接続は 15 秒の各 1 回。棒の右端は毎秒 51,200 件です。Spring Boot は仮想スレッド、FrankenPHP は同期処理の 4 ワーカーです。',
         ([small]) => {
           const rows = [['FrankenPHP', 787, 782], ['OpenSwoole', 11927, 43389],
             ['ReactPHP', 11189, 47954], ['Spring Boot', 12442, 48772]];

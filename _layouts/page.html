@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {% seo %}
-  <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}?v=4">
+  <link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}?v=6">
   {% if page.episode %}<script defer src="{{ '/assets/figures.js' | relative_url }}"></script>{% endif %}
 </head>
 <body>
@@ -21,7 +21,17 @@
       <h1 class="post-title">{{ page.title }}</h1>
       {{ content }}
     </article>
-    <nav class="backnav"><a href="{{ '/' | relative_url }}">&larr; 目次に戻る</a></nav>
+    {% if page.episode %}
+    {% assign prev_num = page.episode | minus: 1 %}
+    {% assign next_num = page.episode | plus: 1 %}
+    {% assign prev = site.pages | where: "episode", prev_num | first %}
+    {% assign following = site.pages | where: "episode", next_num | first %}
+    <nav class="backnav" aria-label="連載を読む">
+      {% if prev %}<a rel="prev" href="{{ prev.url | relative_url }}">← 第{{ prev.episode }}回　{{ prev.title | escape }}</a>{% endif %}
+      <a href="{{ '/' | relative_url }}">連載の目次</a>
+      {% if following %}<a rel="next" href="{{ following.url | relative_url }}">第{{ following.episode }}回　{{ following.title | escape }} →</a>{% endif %}
+    </nav>
+    {% endif %}
   </main>
   <footer class="site-footer">
     <div class="wrap">
