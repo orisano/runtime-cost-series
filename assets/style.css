@@ -151,3 +151,12 @@ tbody tr:nth-child(even) { background: var(--bg-soft); }
   html { font-size: 16px; }
   .post-title { font-size: 1.35rem; }
 }
+
+/* index descriptions as subdued sub-paragraphs */
+.post ol > li > p { margin: 0.15rem 0; }
+.post ol > li > p:first-child { margin-top: 0.2rem; }
+.post ol > li > p:not(:first-child) {
+  color: var(--ink-weak);
+  font-size: 0.86rem;
+  line-height: 1.6;
+}

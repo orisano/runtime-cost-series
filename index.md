@@ -13,29 +13,31 @@ perf / JFR / smaps / cpu-prof による掘り下げで検証した連載です�
 ## 記事一覧
 
 1. [「Java は GC で止まる」は嘘 — p99=238ms の犯人を JFR で追う](./01-jvm-gc-memory.md)
+
    STW は中央 1ms だった。テールレイテンシとメモリ 393MB の本当の内訳
 2. [native-image は最速か — GraalVM AOT の対価を解剖する](./02-native-image.md)
-   起動 10ms の代償: MethodHandle の解釈実行、境界チェック残存、
-   投機的 devirt 不可。AOT は性能を削って起動を買う技術
+
+   起動 10ms の代償: MethodHandle の解釈実行、境界チェック残存、 投機的 devirt 不可。AOT は性能を削って起動を買う技術
 3. [「V8 は速い」は本当か — JSC との比較と node_modules の起動税](./03-v8-node.md)
-   sort で 10 倍負ける、1 CPU で 3.2 倍劣化、起動に +168ms。
-   V8 の速さは条件付きで本当
+
+   sort で 10 倍負ける、1 CPU で 3.2 倍劣化、起動に +168ms。 V8 の速さは条件付きで本当
 4. [await を越えるとスタックは死ぬ — Node.js 可観測性の断絶](./04-node-observability.md)
-   self-time は帰属できても caller chain は断絶する。
-   「なぜ遅いか」が見えない構造的理由
+
+   self-time は帰属できても caller chain は断絶する。 「なぜ遅いか」が見えない構造的理由
 5. [Rust のコンパイルはなぜ重いか — 139 クレートの解剖](./05-rust-build.md)
-   自分のコードは全体の 6%。ring・ICU・Windows 死蔵コード、
-   そして monomorphization という本質的な冗長
+
+   自分のコードは全体の 6%。ring・ICU・Windows 死蔵コード、 そして monomorphization という本質的な冗長
 6. [release が debug に負ける — Rust の dyn ディスパッチ異常を LLVM パッチで直した話](./06-llvm-poly-patch.md)
-   JIT 言語の 5-8 倍遅い異常の原因を特定し、
-   LLVM trunk にパッチを書いて 1.6 倍速くした記録
+
+   JIT 言語の 5-8 倍遅い異常の原因を特定し、 LLVM trunk にパッチを書いて 1.6 倍速くした記録
 7. [「PHP は遅い」の正体は言語ではない — プロセスモデルとブートストラップ税](./07-php.md)
-   tracing JIT は Java 級に届く。真の制約は worker = 同時実行数の
-   上限と、リクエスト毎のブートストラップ
+
+   tracing JIT は Java 級に届く。真の制約は worker = 同時実行数の 上限と、リクエスト毎のブートストラップ
 8. [コンカレンシーモデルを変えると何が起きるか — Swoole/ReactPHP/FrankenPHP vs Java VT](./08-concurrency-models.md)
-   常駐化だけでは解決しない。ブロッキングかどうかが全て。
-   Virtual Threads は同期コードのまま理論上限の 96%
+
+   常駐化だけでは解決しない。ブロッキングかどうかが全て。 Virtual Threads は同期コードのまま理論上限の 96%
 9. [コストは消えない、移動するだけ — JIT の設計思想と「いつ払うか」のダイヤル](./09-cost-dial.md)
+
    総括。言語選択とは速さではなく「支払いの構造」を選ぶこと
 
 ## 計測環境
