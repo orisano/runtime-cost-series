@@ -1,6 +1,6 @@
 ---
 layout: page
-episode: 5
+episode: 4
 title: "Rust のビルドはどこに時間がかかるのか？ axum アプリで測ってみた"
 ---
 
@@ -10,7 +10,7 @@ title: "Rust のビルドはどこに時間がかかるのか？ axum アプリ�
 
 ソースコードの末尾に空行を一つ足しても、プログラムの動作は変わりません。それでも `cargo build --release` を実行すると、何を作り直すのでしょうか。
 
-[前回](./04-node-async-cpu-profiles.md)は実行中の処理を追いました。今回は Cargo のビルド時間を調べます。対象は axum、tokio（full）、serde、serde_json、reqwest を使う Web アプリです。Ryzen 9 9955HX、Debian 13、Rust 1.100.1 で、ビルドに使える論理 CPU を 4 個に制限しました。
+[前回](./03-v8-jit-performance.md)は、V8 が実行中にコードを最適化する効果を測りました。今回は Cargo のビルド時間を調べます。対象は axum、tokio（full）、serde、serde_json、reqwest を使う Web アプリです。Ryzen 9 9955HX、Debian 13、Rust 1.100.1 で、ビルドに使える論理 CPU を 4 個に制限しました。
 
 ## 初回ビルドにかかる時間
 
@@ -146,4 +146,4 @@ PHP は 8.6.0 で OPcache を有効、JIT を無効にしました。常駐 3 �
 
 ---
 
-次回は [Rust の release 版が debug 版より遅くなった例](./06-rust-llvm-optimization-regression.md) を追います。生成された機械語を調べるうちに、とうとう LLVM にパッチを書くところまで行きました。
+次回は [Rust の release 版が debug 版より遅くなった例](./05-rust-llvm-optimization-regression.md) を追います。生成された機械語を調べるうちに、とうとう LLVM にパッチを書くところまで行きました。

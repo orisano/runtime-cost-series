@@ -122,7 +122,7 @@ PGO の比較には論理 CPU 12〜15 を使い、各種目を 15 回ずつ実�
 
 また、レベル 3 での判定には[プロファイルに記録された回数の増分](https://github.com/openjdk/jdk25u/blob/master/src/hotspot/share/compiler/compilationPolicy.cpp#L1283-L1299)を使います。コンパイル待ちの行列が長くなるとしきい値も上がります。さらに、コンパイラが機械語を作っている間にも、アプリは次のリクエストを処理しています。
 
-[第9回](./09-build-startup-request-costs.md)では Spring Boot と Quarkus に送るリクエストの頻度を変え、C2 コンパイルが完了するまでの時間と、その間に処理した件数を測ります。
+[第8回](./08-build-startup-request-costs.md)では Spring Boot と Quarkus に送るリクエストの頻度を変え、C2 コンパイルが完了するまでの時間と、その間に処理した件数を測ります。
 
 ## 同じ Graal を JIT として使ってみる
 

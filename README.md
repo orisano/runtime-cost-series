@@ -5,5 +5,5 @@ Java / Node.js / Rust / PHP の「俗説」をベンチマークと perf / JFR /
 
 **サイト**: https://orisano.github.io/runtime-cost-series/
 
-全9回の記事は `01-*.md` から `09-*.md` までです。[目次](./index.md)から各記事に移動できます。
+全8回の記事は `01-*.md` から `08-*.md` までです。[目次](./index.md)から各記事に移動できます。
 GitHub Pages (Jekyll + minima theme) でビルドされています。

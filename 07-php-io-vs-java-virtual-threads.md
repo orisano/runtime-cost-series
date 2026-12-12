@@ -1,6 +1,6 @@
 ---
 layout: page
-episode: 8
+episode: 7
 title: "PHP アプリを常駐させると I/O 待ちはどう変わるか？ Java の仮想スレッドとも比べてみた"
 ---
 
@@ -8,7 +8,7 @@ title: "PHP アプリを常駐させると I/O 待ちはどう変わるか？ Ja
 >
 > **測ってわかったこと** 5ms 待つ処理に 256 接続で負荷をかけると、同期的に待つ FrankenPHP は毎秒 782 件、タイマーを使う ReactPHP は 47,954 件でした。常駐させても、待つ間にワーカーがほかの仕事を進められるかは実装次第です。
 
-[前回](./07-php-compute-io-initialization.md)は、リクエストごとに初期化が走ることと、I/O を待つ間にワーカーがほかの処理を進められないことが、PHP アプリの処理件数にどう響くかを見ました。今回は、アプリを常駐させたあとも毎回どんな処理が残るのか、5ms 待つ間に別のリクエストを処理できるのかを調べます。実際の DB やネットワークへのアクセスは、この 5ms のテストには含みません。
+[前回](./06-php-compute-io-initialization.md)は、リクエストごとに初期化が走ることと、I/O を待つ間にワーカーがほかの処理を進められないことが、PHP アプリの処理件数にどう響くかを見ました。今回は、アプリを常駐させたあとも毎回どんな処理が残るのか、5ms 待つ間に別のリクエストを処理できるのかを調べます。実際の DB やネットワークへのアクセスは、この 5ms のテストには含みません。
 
 ## PHP と Java で 5ms 待つ処理を比べる
 
@@ -28,7 +28,7 @@ Ryzen 9 9955HX（16 コア、32 スレッド）、Debian 13 で、アプリを�
 | quarkus jvm | 待ちの列のみ VT | 432ms | 109,294 | 496,572 | 12,451 | **49,283** |
 | vt-jdk（JDK 標準） | virtual threads | 60ms | 109,930 | 410,477 | 12,458 | **48,262** |
 
-この表では PHP の `/work` は `random_int` を 400 回呼び、Java は `ThreadLocalRandom` を使います。ReactPHP は CLI の OPcache が無効、OpenSwoole は有効です。Java には本計測前に `/work` の負荷を 1 秒ずつ 60 回かけ、PHP の常駐 3 構成にはこの予熱をしていません。[第5回](./05-rust-build.md)では入力と応答をそろえて比べました。
+この表では PHP の `/work` は `random_int` を 400 回呼び、Java は `ThreadLocalRandom` を使います。ReactPHP は CLI の OPcache が無効、OpenSwoole は有効です。Java には本計測前に `/work` の負荷を 1 秒ずつ 60 回かけ、PHP の常駐 3 構成にはこの予熱をしていません。[第4回](./04-rust-build.md)では入力と応答をそろえて比べました。
 
 Quarkus 4.0.2 では、待ち時間の比較だけ `@RunOnVirtualThread` を付けた `/vt-sleep` を使いました。`/work` と `/hello` は通常のエンドポイントです。64 接続では通常の `/io-sleep` も毎秒 12,520 件でした。
 
@@ -56,7 +56,7 @@ FrankenPHP は 4 ワーカーで起動しました。リクエストを受け取
 | react / franken | 85,114 / 98,553 |
 | spring / quarkus / vt-jdk | 323k / 497k / 410k |
 
-[前回](./07-php-compute-io-initialization.md)と同じく、php4 は親を含めて 5 プロセスが接続を受け付けます。毎秒約 1.76 万件の php4 に対し、4 ワーカーの OpenSwoole は約 73 万件でした。`/io-sleep` では php4 と近い値だった FrankenPHP も、ここでは毎秒約 9.9 万件でした。
+[前回](./06-php-compute-io-initialization.md)と同じく、php4 は親を含めて 5 プロセスが接続を受け付けます。毎秒約 1.76 万件の php4 に対し、4 ワーカーの OpenSwoole は約 73 万件でした。`/io-sleep` では php4 と近い値だった FrankenPHP も、ここでは毎秒約 9.9 万件でした。
 
 約 42 倍というのはサーバー構成全体の差です。比較元の `php -S` は開発用で、今回も wrk に読み取りエラーの記録がありました。接続の再利用や HTTP 処理の実装、ワーカー数もそろっていないため、アプリを常駐させるだけで 42 倍速くなるとは言えません。
 
@@ -137,4 +137,4 @@ OpenSwoole や ReactPHP を選ぶときは、実際に使う DB ドライバな�
 
 ---
 
-最終回は [ビルド、起動、リクエスト処理のどこで時間を使うか](./09-build-startup-request-costs.md) を軸に、ここまでの結果を振り返ります。
+最終回は [ビルド、起動、リクエスト処理のどこで時間を使うか](./08-build-startup-request-costs.md) を軸に、ここまでの結果を振り返ります。
