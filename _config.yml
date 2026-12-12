@@ -1,0 +1,14 @@
+title: 言語ランタイムのコスト構造を計測で解剖する
+description: >-
+  Java / Node.js / Rust / PHP の「俗説」をベンチマークと
+  perf / JFR / cpu-prof で検証した連載
+theme: minima
+lang: ja
+permalink: pretty
+plugins:
+  - jekyll-relative-links
+  - jekyll-seo-tag
+exclude:
+  - README.md
+minima:
+  skin: auto
