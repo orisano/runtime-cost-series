@@ -10,8 +10,8 @@ title: "言語ランタイムのコスト構造を計測で解剖する"
 ## Java の起動、メモリ、処理性能
 
 - 第1回　[Spring Boot の起動を 819ms から 39ms に。Native Image の代償は？](./01-native-image-build-startup.md)
-- 第2回　[Spring Boot を Native Image にすると、どのスレッドが減るのか](./02-native-image-threads.md)
-- 第3回　[JVM と Native Image のスレッド数の差は、コンテナの大きさで変わるか](./03-jvm-gc-resources.md)
+- 第2回　[Native Image で減った 19 本のスレッドのうち、8 本は GC の違いだった](./02-native-image-threads.md)
+- 第3回　[Native Image の効果は適正ですか？](./03-jvm-gc-resources.md)
 - 第4回　[手書きのクラスは二つ。7,134 個の Method を持っているのは誰か](./04-spring-method-heap.md)
 - 第5回　[Native Image 版の処理件数は JVM 版の約 4 割。Spring Boot はどこで CPU を使ったか](./05-native-image-throughput.md)
 - 第6回　[整数のソートで Native Image 版の命令数が 5.5 倍になった理由](./06-java-sort-instructions.md)

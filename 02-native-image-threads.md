@@ -1,14 +1,16 @@
 ---
 layout: page
 episode: 2
-title: "Spring Boot を Native Image にすると、どのスレッドが減るのか"
+title: "Native Image で減った 19 本のスレッドのうち、8 本は GC の違いだった"
 ---
 
-> **測ってわかったこと** 負荷試験後の OS スレッドは 46 本から 27 本に減った。Tomcat のリクエスト処理を担うワーカーの差は 1 本。残りの 18 本はどんな仕事をしていたのか、名前と実装を照合した。
+> **測ってわかったこと** Spring Boot の負荷試験後、OS スレッドは JVM 版が 46 本、Native Image 版が 27 本だった。ところが JVM 版の GC を Native Image 版と同じ Serial GC に替えるだけで、差は 19 本から 11 本に縮んだ。
 
-ビルド時に決まるのは機械語や初期値だけではない。今回の Native Image では、どのガベージコレクタ（GC）を使うかもビルド時に選ぶ。実行環境に応じて HotSpot が起動時に GC を選ぶ JVM 版とは、同じアプリでも動き方が変わる。
+同じマシンで同じアプリを動かし、使える CPU も最大ヒープもそろえた。それでも「Native Image にするとスレッドが 19 本減る」と期待して本番に持ち込むと、効果を大きく見積もりすぎるかもしれない。
 
-その違いがよく見えたのが、負荷をかけたあとのスレッド数だった。Spring Boot の JVM 版は 46 本、Native Image 版は 27 本。起動が速くなった代わりに、リクエストを処理するワーカーも 19 本減ったのだろうか。
+理由は HotSpot の *ergonomics* にある。HotSpot は起動時に使える CPU やメモリに応じて、ガベージコレクタ（GC）の種類やワーカー数を自動で決める。今回のマシンでは G1 が選ばれた。一方、Native Image 版はビルド時に決まった Serial GC で動く。**両方を既定の設定で動かすと、ランタイムと一緒に GC も変わっていた。**
+
+## 19 本のうち、リクエストを処理するワーカーの差は 1 本
 
 Spring Boot 4.2.0 で、200 件の商品を作り、価格順に並べて上位 50 件を JSON で返す `/work` を用意した。Ryzen 9 9955HX の論理 CPU 4 個を使い、最大ヒープはどちらも `-Xmx1g`。起動確認から 2 秒後に、wrk で 16 接続、25 秒間の負荷をかけた。
 
@@ -23,13 +25,13 @@ Spring Boot 4.2.0 で、200 件の商品を作り、価格順に並べて上位 
 | その他 | 15 | 7 | 8 |
 | **合計** | **46** | **27** | **19** |
 
-## G1 と JIT が使う 10 本
+## JVM のままでも 8 本減らせる理由
 
 まず G1 の 8 本。内訳は `GC Thread#0` から `#3` の 4 本と、`G1 Main Marker`、`G1 Conc#0`、`G1 Refine#0`、`G1 Service` が各 1 本だ。GraalVM 25.6.5.1 で作った今回の Native Image 版が使う [Serial GC](https://www.graalvm.org/latest/reference-manual/native-image/optimizations-and-performance/MemoryManagement/) は、回収処理を 1 本のスレッドで行う。G1 の並列処理やバックグラウンド作業のためのスレッドは必要ない。
 
 次に JIT の 2 本。HotSpot では、実行中に機械語を生成する `C1 CompilerThread0` と `C2 CompilerThread0` が動いていた。Native Image ではビルド時に機械語を生成するので、この 2 本もない。
 
-### JVM のまま GC と JIT を切り替えてみる
+### GC と JIT を一つずつ切り替える
 
 GC とコンパイラの分は、HotSpot の設定を変えても確かめられる。Temurin 25.0.5.1 で同じアプリを起動し、同じ負荷をかけた。
 
@@ -39,7 +41,9 @@ GC とコンパイラの分は、HotSpot の設定を変えても確かめられ
 | `-XX:+UseSerialGC` | 19 | 0 | 2 | 17 | 38 |
 | 上と同じ GC で `-Xint` を指定 | 20 | 0 | 0 | 17 | 37 |
 
-Serial GC に替えると G1 の 8 本が消えた。インタプリタだけで実行する `-Xint` ではコンパイラの 2 本も消えたが、合計は 1 本しか減っていない。Tomcat のワーカーが 1 本多かったからだ。
+Serial GC に替えると、Tomcat のワーカーは 19 本のまま、G1 の 8 本が消えた。**最初に見た 19 本の差のうち、約 4 割は JVM の GC を替えるだけで消えたことになる。** これはスレッド数の比較で、Serial GC でも同じ処理件数や停止時間になるかは別に測る必要がある。
+
+インタプリタだけで実行する `-Xint` ではコンパイラの 2 本も消えたが、合計は 1 本しか減っていない。Tomcat のワーカーが 1 本多かったからだ。
 
 Quarkus 4.0.2 ではもっと分かりやすい。全体は JVM 版が 47 本、Native Image 版が 29 本だったが、**`executor-thread` はどちらも 19 本、Vert.x のイベントループもどちらも 4 本**だった。どの数も負荷終了時点の本数で、プールの上限や同時に処理できる件数を示してはいない。
 
@@ -81,6 +85,8 @@ Linux で `java` と表示された 2 本のうち、プロセス ID と同じ I
 
 小さなプログラムの `main` から `/proc/thread-self` を読むと、HotSpot ではプロセス ID とスレッド ID が異なり、Native Image では一致した。今回の [Native Image の起動処理](https://github.com/oracle/graal/blob/master/substratevm/src/com.oracle.svm.core/src/com/oracle/svm/core/JavaMainWrapper.java) では、起動役がそのまま `main` を実行できる。これで残りの 1 本も説明できる。
 
-## 運用で確かめたいこと
+## 本番の JVM も G1 を選ぶか
 
-運用にも違いがある。起動先の CPU やメモリに合わせて GC を変えたいなら、Native Image ではビルド時に選んでおく。JVM で GC 通知を監視に使っているなら、同じ通知が届くかも確かめたい。今回の Serial GC 版では、リスナーを登録しても届かなかった。
+今回の 19 本には、GC の選択で変わるものも、ランタイムごとに仕事の分担が違うものも含まれていた。監視に使っていた GC 通知が、今回の Native Image の Serial GC 版では届かなかった例もある。本数が少ないほど効率がよいとは限らない。
+
+では、本番のコンテナが小さく、HotSpot が最初から Serial GC を選ぶとしたらどうか。[第3回](./03-jvm-gc-resources.md)では、同じアプリのまま CPU とメモリの割り当てを変え、スレッド数と常駐メモリの差を調べる。
